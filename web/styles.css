@@ -24,6 +24,9 @@
 html, body {
   margin: 0;
   padding: 0;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -122,13 +125,6 @@ a { color: var(--green-700); }
   height: 1px;
   background: var(--line);
 }
-.demo-btn {
-  border: 1px dashed #86efac;
-  background: var(--green-50);
-  color: var(--green-700);
-  font-weight: 600;
-}
-.demo-btn:hover { background: var(--green-100); border-color: var(--green-600); color: var(--green-900); }
 
 /* ---------- 表单 ---------- */
 label {

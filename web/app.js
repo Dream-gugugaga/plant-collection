@@ -32,8 +32,6 @@
   const state = {
     user: null,
     name: "",
-    demo: false,
-    demoAdmin: false, // 演示模式下是否为管理员视角
     isAdmin: false,
     currentView: "progress",
     collections: [],
@@ -142,160 +140,6 @@
     return data ? data.publicUrl : "";
   }
 
-  /* ---------------- 演示模式（无需 Supabase，数据存 localStorage） ---------------- */
-
-  const DEMO_KEY = "bio_demo_v1";
-
-
-  function demoImg(label, from, to) {
-    const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-      `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>` +
-      `</linearGradient></defs>` +
-      `<rect width="320" height="240" fill="url(#g)"/>` +
-      `<ellipse cx="160" cy="126" rx="80" ry="34" fill="rgba(255,255,255,.30)" transform="rotate(-28 160 126)"/>` +
-      `<ellipse cx="160" cy="126" rx="70" ry="27" fill="rgba(255,255,255,.20)" transform="rotate(32 160 126)"/>` +
-      `<text x="160" y="222" font-size="17" font-family="sans-serif" fill="rgba(255,255,255,.95)" text-anchor="middle">${label}</text>` +
-      `</svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
-
-  function demoSeed() {
-    const now = Date.now();
-    const iso = (daysAgo) => new Date(now - daysAgo * 86400000).toISOString();
-    const me = state.name || "我";
-
-    const species = [
-      {
-        id: "demo-s1", spid: 1001, name_cn: "银杏", name_latin: "Ginkgo biloba",
-        aliases: ["白果", "公孙树"], family_cn: "银杏科", family_latin: "Ginkgoaceae",
-        genus_cn: "银杏属", genus_latin: "Ginkgo",
-        morphology: "乔木，高可达 30 余米，胸径可达 1 米以上。树皮灰褐色，纵裂。叶扇形，有长柄，淡绿色，多数二叉状平列脉，先端常 2 裂。雌雄异株，球花单生于短枝顶端；种子核果状，椭圆形至近球形，成熟时黄色或橙黄色，外种皮肉质。",
-        habitat: "中国特有孑遗植物，野生植株稀少；各地广泛栽培，常见于庭院、行道树及寺庙。喜光，深根性，对气候土壤适应性强。",
-        source_url: "https://www.iplant.cn/info/Ginkgo%20biloba", fetched_at: iso(6)
-      },
-      {
-        id: "demo-s2", spid: 1002, name_cn: "木犀", name_latin: "Osmanthus fragrans",
-        aliases: ["桂花", "木樨", "岩桂"], family_cn: "木樨科", family_latin: "Oleaceae",
-        genus_cn: "木犀属", genus_latin: "Osmanthus",
-        morphology: "常绿乔木或灌木，高 3–5 米，最高可达 18 米。树皮灰褐色，小枝黄褐色，无毛。叶片革质，椭圆形至长椭圆形，先端渐尖，基部楔形，全缘或上半部有细锯齿，侧脉 6–8 对。花序簇生于叶腋，花小，黄白色至橙红色，极芳香。",
-        habitat: "原产中国西南部，现长江流域及以南各地广泛栽培；喜温暖湿润气候，喜光，不耐寒，对土壤要求不严。",
-        source_url: "https://www.iplant.cn/info/Osmanthus%20fragrans", fetched_at: iso(6)
-      },
-      {
-        id: "demo-s3", spid: 1003, name_cn: "樟", name_latin: "Camphora officinarum",
-        aliases: ["香樟", "樟树", "木樟"], family_cn: "樟科", family_latin: "Lauraceae",
-        genus_cn: "樟属", genus_latin: "Camphora",
-        morphology: "常绿大乔木，高可达 30 米，树冠广卵形。树皮灰褐色，纵裂。叶互生，卵圆状椭圆形，薄革质，具离基三出脉，脉腋有腺窝，揉碎有樟脑香气。圆锥花序腋生，花小，绿白色。核果近球形，成熟时紫黑色。",
-        habitat: "中国南方及台湾、西南地区常见，多为栽培或野生于山地疏林；喜温暖湿润，耐水湿，是南方重要行道树与用材树种。",
-        source_url: "https://www.iplant.cn/info/Camphora%20officinarum", fetched_at: iso(6)
-      },
-      {
-        id: "demo-s4", spid: 1004, name_cn: "蒲公英", name_latin: "Taraxacum mongolicum",
-        aliases: ["婆婆丁", "黄花地丁"], family_cn: "菊科", family_latin: "Asteraceae",
-        genus_cn: "蒲公英属", genus_latin: "Taraxacum",
-        morphology: "多年生草本，高 10–25 厘米。根圆柱状，黑褐色。叶基生，莲座状排列，倒披针形或长圆状倒披针形，羽状深裂。花葶数条，头状花序单生，全部为黄色舌状花。瘦果长椭圆形，褐色，冠毛白色，状如绒球。",
-        habitat: "广布于中国各地，生于路旁、田野、草地、山坡；喜光、耐旱、耐寒，对土壤要求不严。",
-        source_url: "https://www.iplant.cn/info/Taraxacum%20mongolicum", fetched_at: iso(6)
-      }
-    ];
-
-    const members = [
-      { id: "demo-m1", display_name: "李敏", role: "member", is_admin: false, created_at: iso(10) },
-      { id: "demo-m2", display_name: "王强", role: "member", is_admin: false, created_at: iso(9) },
-      { id: "demo-m3", display_name: "周婷", role: "member", is_admin: false, created_at: iso(8) },
-      { id: "demo-me", display_name: me, role: "member", is_admin: !!state.demoAdmin, created_at: iso(7) }
-    ];
-
-    const collections = [
-      { id: "demo-c1", user_id: "demo-m1", collector_name: "李敏", species_name: "银杏", species_latin: "Ginkgo biloba", collected_at: todayStr(), location: "校园东门", quantity: 2, status: "已鉴定", notes: "雌株，种子已近成熟，外种皮有异味。", created_at: iso(0.1), updated_at: iso(0.1) },
-      { id: "demo-c2", user_id: "demo-me", collector_name: me, species_name: "蒲公英", species_latin: "Taraxacum mongolicum", collected_at: todayStr(), location: "操场东侧草坪", quantity: 4, status: "待鉴定", notes: "头状花序黄色，部分已结绒球。", created_at: iso(0.3), updated_at: iso(0.3) },
-      { id: "demo-c3", user_id: "demo-m2", collector_name: "王强", species_name: "桂花", species_latin: null, collected_at: todayStr(), location: "图书馆前", quantity: 1, status: "已入库", notes: "花色金黄，香气浓，压制标本已上交。", created_at: iso(2), updated_at: iso(2) },
-      { id: "demo-c4", user_id: "demo-m3", collector_name: "周婷", species_name: "樟", species_latin: "Camphora officinarum", collected_at: todayStr(), location: "后山步道", quantity: 3, status: "已鉴定", notes: "叶片揉碎有明显樟脑味，采集落叶与果实。", created_at: iso(3), updated_at: iso(3) },
-      { id: "demo-c5", user_id: "demo-m1", collector_name: "李敏", species_name: "樟", species_latin: "Camphora officinarum", collected_at: todayStr(), location: "后山", quantity: 1, status: "待鉴定", notes: "", created_at: iso(4), updated_at: iso(4) },
-      { id: "demo-c6", user_id: "demo-m2", collector_name: "王强", species_name: "银杏", species_latin: "Ginkgo biloba", collected_at: todayStr(), location: "市植物园", quantity: 2, status: "已入库", notes: "对照标本。", created_at: iso(5), updated_at: iso(5) }
-    ];
-
-    const photos = [
-      { id: "demo-p1", collection_id: "demo-c1", user_id: "demo-m1", storage_path: "", url: demoImg("银杏 · 种子", "#a7f3d0", "#059669"), created_at: iso(0.1) },
-      { id: "demo-p2", collection_id: "demo-c2", user_id: "demo-me", storage_path: "", url: demoImg("蒲公英 · 花序", "#fde68a", "#d97706"), created_at: iso(0.3) },
-      { id: "demo-p3", collection_id: "demo-c4", user_id: "demo-m3", storage_path: "", url: demoImg("樟 · 叶片", "#bbf7d0", "#15803d"), created_at: iso(3) }
-    ];
-
-    return { collections, photos, species, members };
-  }
-
-  function demoLoad() {
-    try {
-      const raw = localStorage.getItem(DEMO_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d && Array.isArray(d.collections) && Array.isArray(d.photos) && Array.isArray(d.species) && Array.isArray(d.members)) {
-          return d;
-        }
-      }
-    } catch (_) { /* ignore */ }
-    const d = demoSeed();
-    demoSave(d);
-    return d;
-  }
-
-  function demoSave(d) {
-    try {
-      localStorage.setItem(DEMO_KEY, JSON.stringify(d));
-    } catch (e) {
-      console.warn("演示数据保存失败（localStorage 可能已满）", e);
-    }
-  }
-
-  function fileToDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(reader.error || new Error("读取文件失败"));
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  const DEMO_USER_KEY = "bio_demo_user";
-
-  function readDemoUser() {
-    try { return localStorage.getItem(DEMO_USER_KEY) || ""; } catch (_) { return ""; }
-  }
-
-  async function enterDemo(enteredName) {
-    const name = normName(enteredName) || "我";
-    try { localStorage.setItem(DEMO_USER_KEY, name); } catch (_) { /* ignore */ }
-    state.demo = true;
-    state.demoAdmin = name === ADMIN_NAME;
-    const asAdmin = state.demoAdmin;
-    state.user = { id: "demo-me" };
-    state.name = name;
-
-    $("loginView").hidden = true;
-    $("mainView").hidden = false;
-    $("appError").hidden = true;
-    $("currentUser").textContent = "👤 " + name + "（演示）";
-
-    // 把演示数据里“我”的显示名同步为当前输入的姓名
-    const d = demoLoad();
-    let me = d.members.find((m) => m.id === "demo-me");
-    if (!me) {
-      me = { id: "demo-me", role: "member", created_at: new Date().toISOString() };
-      d.members.push(me);
-    }
-    me.display_name = name;
-    me.is_admin = !!asAdmin; // 演示模式选“孟想”即管理员视角
-    for (const c of d.collections) if (c.user_id === "demo-me") c.collector_name = name;
-    demoSave(d);
-
-    await loadAll();
-    renderAll();
-    showView("progress");
-    startPolling();
-  }
-
   /* ---------------- 启动与登录 ---------------- */
 
   function configReady() {
@@ -312,12 +156,8 @@
       if (savedName) $("loginName").value = savedName;
     } catch (_) { /* ignore */ }
 
-    const demoName = readDemoUser();
-
     if (!window.supabase || !configReady()) {
-      // 之前进过演示模式的话，刷新后直接回到演示，不用重新点
-      if (demoName) { await enterDemo(demoName); return; }
-      showLoginError("尚未配置 Supabase：可以先点下方“先看看界面（演示模式）”预览全部功能；正式使用请打开 web/config.js，填入 SUPABASE_URL 和 SUPABASE_ANON_KEY（anon / publishable key）。");
+      showLoginError("尚未配置 Supabase：请打开 web/config.js，填入 SUPABASE_URL 和 SUPABASE_ANON_KEY（anon / publishable key）。");
       return;
     }
     const cfg = window.APP_CONFIG;
@@ -349,8 +189,6 @@
         await enterApp(data.session, savedName || undefined);
         return;
       }
-      // 已配置 Supabase 时不再自动恢复演示模式，避免演示数据和正式数据混在一起
-      if (demoName) { try { localStorage.removeItem(DEMO_USER_KEY); } catch (_) { /* ignore */ } }
       loginBtn.disabled = false;
       loginBtn.textContent = "进入";
     } catch (e) {
@@ -373,8 +211,6 @@
     $("loginBtn").textContent = "进入";
     state.user = null;
     state.name = "";
-    state.demo = false;
-    state.demoAdmin = false;
     state.isAdmin = false;
     $("tabAdmin").hidden = true;
     state.collections = [];
@@ -404,7 +240,7 @@
   async function handleLogin(e) {
     e.preventDefault();
     if (!sb) {
-      showLoginError("尚未配置 Supabase：可以先点下方“先看看界面（演示模式）”；正式使用请先填写 web/config.js。");
+      showLoginError("尚未配置 Supabase：请先填写 web/config.js。");
       return;
     }
     const name = normName($("loginName").value);
@@ -476,13 +312,11 @@
   }
 
   async function handleLogout() {
-    try { localStorage.removeItem(DEMO_USER_KEY); } catch (_) { /* ignore */ }
-    try { if (sb && !state.demo) await sb.auth.signOut(); } catch (_) { /* ignore */ }
+    try { if (sb) await sb.auth.signOut(); } catch (_) { /* ignore */ }
     showLogin();
   }
 
   async function enterApp(session, enteredName) {
-    try { localStorage.removeItem(DEMO_USER_KEY); } catch (_) { /* ignore */ }
     state.user = session.user;
     const dedicatedAdmin = isAdminEmail(session.user.email);
     const metaName = session.user.user_metadata && session.user.user_metadata.display_name;
@@ -552,7 +386,6 @@
   }
 
   function loadSpeciesFromCache() {
-    if (state.demo) return;
     if (state.species.length) return; // 内存里已有（可能比缓存新），不覆盖
     const d = readSpeciesCache();
     if (d) {
@@ -580,7 +413,7 @@
 
   // 打开“物种百科”/填表时调用：本地缓存没有或已超过 24 小时，才由当前浏览器拉一次词条
   function loadSpeciesLocal(force) {
-    if (state.demo || !sb || !state.user) return Promise.resolve();
+    if (!sb || !state.user) return Promise.resolve();
     const fresh = state.species.length > 0 &&
       Date.now() - (state.speciesLoadedAt || 0) < SPECIES_TTL_MS;
     if (!force && fresh) return Promise.resolve();
@@ -610,17 +443,6 @@
 
   // 进度同步：只拉采集记录、照片元数据、成员；物种百科不在这里拉
   async function loadAll() {
-    if (state.demo) {
-      const d = demoLoad();
-      state.collections = d.collections;
-      state.photos = d.photos;
-      state.species = d.species;
-      state.members = d.members;
-      state.isAdmin = !!state.demoAdmin;
-      rebuildPhotoMap();
-      state.lastLoadedAt = Date.now();
-      return;
-    }
     const [c, p, m] = await Promise.all([
       sb.from("collections").select("*").order("created_at", { ascending: false }).limit(2000),
       sb.from("photos").select("*").order("created_at", { ascending: true }).limit(5000),
@@ -642,7 +464,7 @@
   }
 
   async function refreshData(silent) {
-    if ((!sb && !state.demo) || !state.user || state.refreshing) return;
+    if (!sb || !state.user || state.refreshing) return;
     state.refreshing = true;
     updateRefreshButtons();
     try {
@@ -660,7 +482,7 @@
 
   // 手动刷新：普通成员点击后进入两分钟冷却；管理员此前改为实时自动刷新，这里不再限制
   function manualRefresh() {
-    if ((!sb && !state.demo) || !state.user) return;
+    if (!sb || !state.user) return;
     if (state.refreshing) return;
     const left = state.isAdmin ? 0 : MANUAL_COOLDOWN_MS - (Date.now() - state.lastManualAt);
     if (left > 0) {
@@ -715,7 +537,7 @@
     stopPolling();
     state.pollTimer = setInterval(maybeAutoRefresh, POLL_CHECK_MS);
     state.tickTimer = setInterval(updateRefreshButtons, 1000);
-    if (state.isAdmin && !state.demo && sb) startRealtime();
+    if (state.isAdmin && sb) startRealtime();
   }
 
   function stopPolling() {
@@ -734,7 +556,6 @@
 
   function liveHintText() {
     if (!state.isAdmin) return "每天自动刷新 1 次 · 手动刷新冷却 2 分钟";
-    if (state.demo) return "管理员实时刷新（演示模式不连接云端） · 手动刷新无冷却";
     if (state.realtimeConnected) return "管理员实时刷新：云端有新上传/修改时自动更新一次 · 手动刷新无冷却";
     return "管理员实时刷新：正在连接云端通知…（未连接时请点“刷新”）";
   }
@@ -773,7 +594,7 @@
 
   function startRealtime() {
     stopRealtime();
-    if (!sb || state.demo || !state.user || !state.isAdmin || typeof sb.channel !== "function") return;
+    if (!sb || !state.user || !state.isAdmin || typeof sb.channel !== "function") return;
     state.realtimeChannel = sb
       .channel("admin-progress-" + state.user.id)
       .on("postgres_changes", { event: "*", schema: "public", table: "collections" }, onRealtimeChange)
@@ -791,7 +612,7 @@
     if (tab) tab.hidden = !state.isAdmin;
     const chip = $("currentUser");
     if (chip && state.user) {
-      chip.textContent = "👤 " + state.name + (state.isAdmin ? " · 管理员" : "") + (state.demo ? "（演示）" : "");
+      chip.textContent = "👤 " + state.name + (state.isAdmin ? " · 管理员" : "");
     }
     // 普通成员：标签显示“我的”，只看到自己上传的记录；没有鉴定状态修改权
     const tabCol = $("tabCollections");
@@ -860,12 +681,10 @@
       return map.get(id);
     };
     for (const m of state.members) ensure(m.id, m.display_name);
-    // 正式模式下把固定名单全部列出：还没登录/还没上传的同学也显示 0 进度
-    if (!state.demo) {
-      const names = new Set(Array.from(map.values()).map((m) => m.name));
-      for (const nm of NAME_ROSTER) {
-        if (!names.has(nm)) map.set("roster:" + nm, { id: "roster:" + nm, name: nm, count: 0, species: new Set(), photos: 0, last: null });
-      }
+    // 把固定名单全部列出：还没登录/还没上传的同学也显示 0 进度
+    const names = new Set(Array.from(map.values()).map((m) => m.name));
+    for (const nm of NAME_ROSTER) {
+      if (!names.has(nm)) map.set("roster:" + nm, { id: "roster:" + nm, name: nm, count: 0, species: new Set(), photos: 0, last: null });
     }
     for (const c of state.collections) {
       const m = ensure(c.user_id, c.collector_name);
@@ -1191,18 +1010,6 @@
     if (selectEl) selectEl.disabled = true;
 
     try {
-      if (state.demo) {
-        const d = demoLoad();
-        const target = d.collections.find((x) => x.id === id);
-        if (!target) throw new Error("记录不存在");
-        target.status = status;
-        target.updated_at = new Date().toISOString();
-        demoSave(d);
-        await loadAll();
-        renderAll();
-        toast(`已将“${target.species_name}”的鉴定状态改为“${status}”（演示模式）`, "success");
-        return;
-      }
       if (!sb) throw new Error("尚未连接后端");
       const { data, error } = await sb
         .from("collections")
@@ -1296,7 +1103,7 @@
 
   async function handleCollectionSubmit(e) {
     e.preventDefault();
-    if ((!sb && !state.demo) || !state.user) return;
+    if (!sb || !state.user) return;
 
     const editId = $("editId").value;
     const speciesName = $("speciesName").value.trim();
@@ -1338,41 +1145,6 @@
       };
     }
 
-    /* ---------- 演示模式：直接写入本地数据 ---------- */
-    if (state.demo) {
-      try {
-        const d = demoLoad();
-        const now = new Date().toISOString();
-        let id = editId;
-        if (editId) {
-          const c = d.collections.find((x) => x.id === editId);
-          if (!c || c.user_id !== state.user.id) throw new Error("只能编辑自己提交的记录");
-          Object.assign(c, payload);
-        } else {
-          id = "demo-c-" + uuid();
-          d.collections.unshift({
-            ...payload, id, user_id: state.user.id, collector_name: state.name, created_at: now
-          });
-        }
-        for (const f of files) {
-          if (!f.type.startsWith("image/")) throw new Error(`“${f.name}” 不是图片文件`);
-          const blob = await compressImage(f, 900, 0.75);
-          const url = await fileToDataUrl(blob);
-          d.photos.push({
-            id: "demo-p-" + uuid(), collection_id: id, user_id: state.user.id,
-            storage_path: "", url, created_at: now
-          });
-        }
-        demoSave(d);
-        await loadAll();
-        renderAll();
-        resetCollectionForm();
-        toast((editId ? "已保存修改" : "已保存记录") + "（演示模式，数据仅保存在本浏览器）", "success");
-      } catch (err) {
-        toast("保存失败：" + friendlyError(err), "error");
-      }
-      return;
-    }
 
     const btn = $("submitCollection");
     const oldText = btn.textContent;
@@ -1484,19 +1256,10 @@
   }
 
   async function deletePhoto(photoId) {
-    if ((!sb && !state.demo) || !state.user) return;
+    if (!sb || !state.user) return;
     const ph = state.photos.find((p) => p.id === photoId);
     if (!ph || ph.user_id !== state.user.id) return;
     if (!confirm("删除这张照片？")) return;
-    if (state.demo) {
-      const d = demoLoad();
-      d.photos = d.photos.filter((p) => p.id !== photoId);
-      demoSave(d);
-      await loadAll();
-      renderAll();
-      toast("照片已删除（演示模式）", "success");
-      return;
-    }
     try {
       const { data, error } = await sb.from("photos").delete().eq("id", photoId).select("id");
       if (error) throw error;
@@ -1510,21 +1273,10 @@
   }
 
   async function deleteCollection(id) {
-    if ((!sb && !state.demo) || !state.user) return;
+    if (!sb || !state.user) return;
     const c = state.collections.find((x) => x.id === id);
     if (!c || c.user_id !== state.user.id) return;
     if (!confirm(`确定删除这条采集记录及其照片吗？\n${c.species_name}`)) return;
-    if (state.demo) {
-      const d = demoLoad();
-      d.collections = d.collections.filter((x) => x.id !== id);
-      d.photos = d.photos.filter((p) => p.collection_id !== id);
-      demoSave(d);
-      if ($("editId").value === id) resetCollectionForm();
-      await loadAll();
-      renderAll();
-      toast("记录已删除（演示模式）", "success");
-      return;
-    }
     try {
       const photos = state.photosByCollection.get(id) || [];
       const { data, error } = await sb.from("collections").delete().eq("id", id).select("id");
@@ -1671,9 +1423,6 @@
   }
 
   async function fetchSpeciesFromIplant() {
-    if (state.demo) {
-      return toast("当前是演示模式，不联网抓取。正式使用请点右上角“退出”，用“姓名 + 小组口令”重新登录；也可先点“手动补录”。", "error");
-    }
     if (!sb) return;
     const q = $("speciesKeyword").value.trim();
     if (!q) return toast("请先在输入框填写种名（中文名或拉丁名）", "error");
@@ -1762,32 +1511,6 @@
     const nameLatin = $("spNameLatin").value.trim();
     if (!nameCn || !nameLatin) return toast("中文名和拉丁名必填", "error");
 
-    if (state.demo) {
-      const d = demoLoad();
-      const idx = d.species.findIndex((s) => s.name_latin === nameLatin);
-      const payload = {
-        name_cn: nameCn,
-        name_latin: nameLatin,
-        family_cn: $("spFamilyCn").value.trim() || null,
-        genus_cn: $("spGenusCn").value.trim() || null,
-        morphology: $("spMorphology").value.trim() || null,
-        habitat: $("spHabitat").value.trim() || null,
-        fetched_at: new Date().toISOString()
-      };
-      if (idx >= 0) d.species[idx] = { ...d.species[idx], ...payload };
-      else d.species.push({ ...payload, aliases: [], id: "demo-s-" + uuid(), source_url: "" });
-      demoSave(d);
-      await loadAll();
-      renderAll();
-      const sp = findSpeciesByLatin(nameLatin);
-      if (sp) {
-        $("speciesKeyword").value = sp.name_cn || nameLatin;
-        showSpeciesDetail(sp);
-      }
-      $("speciesManualCard").hidden = true;
-      toast("词条已保存（演示模式）", "success");
-      return;
-    }
     if (!sb) return;
 
     const payload = {
@@ -1837,11 +1560,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("memberModal").hidden) closeMemberModal();
     });
-    $("demoBtn").addEventListener("click", () => {
-      showLoginError("");
-      enterDemo($("loginName").value);
-    });
-
     $("tabs").addEventListener("click", (e) => {
       const tab = e.target.closest(".tab");
       if (!tab) return;
@@ -1932,6 +1650,17 @@
         return;
       }
       maybeAutoRefresh();
+    });
+
+    // 禁止缩放的兜底（配合 viewport 与 CSS touch-action）：iOS 手势事件、Ctrl+滚轮、Ctrl/Cmd +/- 快捷键
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener("wheel", (e) => {
+      if (e.ctrlKey) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) e.preventDefault();
     });
 
     // 兜底：表单里的日期默认今天
