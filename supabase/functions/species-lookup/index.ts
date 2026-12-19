@@ -171,7 +171,10 @@ interface FrpsParts {
 function cleanFrps(fragment: string): FrpsParts {
   const html = String(fragment || "");
   if (!html) return { morphology: "", habitat: "", uses: "" };
-  const frags = html.split(/(?=<(?:p|div)\b)/i);
+  // Jina 的 text 模式已把 HTML 转成纯文本（段落之间是空行），直连时还是 HTML 标签，两种都支持
+  const frags = /<(?:p|div)[\s>]/i.test(html)
+    ? html.split(/(?=<(?:p|div)[^A-Za-z])/i)
+    : html.split(/\n\s*\n/);
   const morph: string[] = [];
   const habitat: string[] = [];
   const uses: string[] = [];
@@ -179,14 +182,14 @@ function cleanFrps(fragment: string): FrpsParts {
   for (const frag of frags) {
     const t = htmlToText(frag);
     if (t.length < 8) continue;
-    if (/栽培变种|cv\.|栽培品种/.test(t)) break;
-    const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+    if (/栽培变种|cv[.]|栽培品种/.test(t)) break;
+    const cjk = (t.match(/[一-鿿]/g) || []).length;
     if (cjk < 8) continue;
     const latin = (t.match(/[A-Za-z]/g) || []).length;
     if (latin > cjk * 2) continue; // 拉丁文献引用
     if (!t.includes("。") && t.length < 120 && (t.includes("图版") || t.includes("（") || t.length < 80)) continue; // 标题
     if (/本种|文献|根据目前|原描述|考证/.test(t)) continue; // 分类讨论
-    if (/(^|[。；])\s*(产|原产|分布|生于|生长|海拔|我国|本种|栽培区|广泛生于)|分布于|原产于|生于海拔|生长于/.test(t)) {
+    if (/(^|[。；])[ ]*(产|原产|分布|生于|生长|海拔|我国|本种|栽培区|广泛生于)|分布于|原产于|生于海拔|生长于/.test(t)) {
       habitat.push(t);
       started = true;
       continue;
