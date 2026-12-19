@@ -1383,9 +1383,17 @@
         </div>
         ${taxonomy.length ? `<div class="taxonomy">${taxonomy.map((t) => `<span class="taxon-chip">${esc(t)}</span>`).join("")}</div>` : ""}
         ${alias ? `<div class="aliases">俗名 / 别名：${esc(alias)}</div>` : ""}
-        ${sp.morphology ? `<h4>形态特征</h4><div class="desc">${esc(sp.morphology)}</div>` : ""}
-        ${sp.habitat ? `<h4>生境与分布</h4><div class="desc">${esc(sp.habitat)}</div>` : ""}
-        ${uses ? `<h4>用途</h4><div class="desc">${esc(uses)}</div>` : ""}
+        ${(sp.morphology || sp.habitat || uses) ? `
+        <div class="intro-block">
+          <button type="button" class="intro-toggle" aria-expanded="false" title="展开 / 收起简介">
+            <span>简介</span><span class="intro-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="intro-body" hidden>
+            ${sp.morphology ? `<h4>形态特征</h4><div class="desc">${esc(sp.morphology)}</div>` : ""}
+            ${sp.habitat ? `<h4>生境与分布</h4><div class="desc">${esc(sp.habitat)}</div>` : ""}
+            ${uses ? `<h4>用途</h4><div class="desc">${esc(uses)}</div>` : ""}
+          </div>
+        </div>` : ""}
         <div class="source-line">
           来源：<a href="${esc(sourceUrl)}" target="_blank" rel="noopener">${esc(sourceUrl)}</a>
           ${sp.fetched_at ? ` · 抓取时间：${esc(fmtDateTime(sp.fetched_at))}` : ""}
@@ -1635,6 +1643,14 @@
 
     // 物种百科
     $("speciesDetail").addEventListener("click", async (e) => {
+      const toggle = e.target.closest(".intro-toggle");
+      if (toggle) {
+        const body = toggle.parentElement.querySelector(".intro-body");
+        const expand = !!body && body.hidden;
+        if (body) body.hidden = !expand;
+        toggle.setAttribute("aria-expanded", expand ? "true" : "false");
+        return;
+      }
       const btn = e.target.closest(".copy-species-btn");
       if (!btn) return;
       const text = [btn.dataset.copyCn, btn.dataset.copyLatin].filter(Boolean).join(" ");
