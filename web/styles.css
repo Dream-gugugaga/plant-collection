@@ -154,6 +154,16 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--green-600);
   box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
 }
+/* iOS Safari 的日期框默认宽度按内容撑开，会超出卡片，这里强制跟随容器宽度 */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 textarea { resize: vertical; line-height: 1.6; }
 input[type="file"] { margin-top: 6px; font-size: 13.5px; width: 100%; }
 .photo-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 13px; }
