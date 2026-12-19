@@ -1312,12 +1312,18 @@
   /* ---------------- 物种百科 ---------------- */
 
   function speciesCardHtml(s) {
-    // 显示格式：科名 + 拉丁文科名（第一行），拉丁文种名 + 种加词（第二行）
+    // 第一行：具体物种（中文名 + 拉丁学名）；下面小字：科名 + 拉丁文科名
     const family = [s.family_cn, s.family_latin].filter(Boolean).join(" ");
+    const cn = s.name_cn || "";
+    const latin = s.name_latin || "";
+    const title = cn || latin;
+    const nameHtml = cn
+      ? `${esc(cn)}${latin ? ` <span class="la">${esc(latin)}</span>` : ""}`
+      : `<span class="la">${esc(latin)}</span>`;
     return `
-      <button type="button" class="species-card" data-latin="${esc(s.name_latin)}" title="${esc(s.name_cn || "")}">
+      <button type="button" class="species-card" data-latin="${esc(s.name_latin)}" title="${esc(title)}">
+        <div class="sp-name">${nameHtml}</div>
         ${family ? `<div class="fa">${esc(family)}</div>` : ""}
-        <div class="la">${esc(s.name_latin || s.name_cn || "")}</div>
       </button>`;
   }
 
