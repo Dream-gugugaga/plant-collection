@@ -44,7 +44,7 @@ create table if not exists public.collections (
   species_latin text,
   collected_at date not null default current_date,
   location text,
-  quantity integer not null default 1,
+  quantity integer,
   status text not null default '待鉴定' check (status in ('待鉴定', '已鉴定', '已入库')),
   notes text,
   created_at timestamptz not null default now(),
