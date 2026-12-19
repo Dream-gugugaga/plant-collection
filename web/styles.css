@@ -452,8 +452,10 @@ input[type="file"] { margin-top: 6px; font-size: 13.5px; width: 100%; }
 }
 .species-card:hover { border-color: #86efac; box-shadow: 0 3px 12px rgba(22, 163, 74, .12); }
 .species-card .cn { font-weight: 700; color: var(--green-900); font-size: 14.5px; }
+.species-card .sp-name { font-weight: 700; color: var(--green-900); font-size: 14.5px; line-height: 1.4; }
+.species-card .sp-name .la { display: inline; font-weight: 400; font-size: 12.5px; margin-top: 0; }
 .species-card .la { font-style: italic; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
-.species-card .fa { font-weight: 700; color: var(--green-900); font-size: 14.5px; line-height: 1.4; }
+.species-card .fa { font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
 
 .species-detail {
   border: 1px solid #ccebd6;
