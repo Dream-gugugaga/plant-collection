@@ -110,7 +110,6 @@ a { color: var(--green-700); }
 .login-card h1 { font-size: 23px; color: var(--green-900); margin-bottom: 4px; }
 .subtitle { color: var(--muted); margin: 0 0 22px; font-size: 13.5px; }
 .login-card form { text-align: left; }
-.login-hint { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; line-height: 1.7; }
 .login-divider {
   display: flex;
   align-items: center;
