@@ -467,6 +467,17 @@ input[type="file"] { margin-top: 6px; font-size: 13.5px; width: 100%; }
 .species-detail .title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
 .species-detail .cn { font-size: 20px; font-weight: 800; color: var(--green-900); }
 .species-detail .la { font-style: italic; color: #374151; font-size: 15px; }
+.species-detail .intro-block { margin-top: 12px; }
+.species-detail .intro-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 9px 12px; border: 1px solid #ccebd6; border-radius: 10px;
+  background: #f4fbf6; color: var(--green-900); font: inherit; font-size: 14.5px; font-weight: 700;
+  cursor: pointer;
+}
+.species-detail .intro-toggle .intro-arrow { display: inline-block; font-size: 12px; transition: transform .15s; }
+.species-detail .intro-toggle[aria-expanded="false"] .intro-arrow { transform: rotate(-90deg); }
+.species-detail .intro-body { margin-top: 2px; }
+.species-detail .intro-body[hidden] { display: none; }
 .species-detail .copy-species-btn {
   display: inline-flex;
   align-items: center;
