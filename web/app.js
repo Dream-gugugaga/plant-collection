@@ -1057,7 +1057,7 @@
     if (!form) return;
     $("editId").value = "";
     $("collectedAt").value = todayStr();
-    $("quantity").value = "1";
+    $("quantity").value = "";
     $("status").value = "待鉴定";
     // 恢复新增模式下被解锁的字段（普通成员编辑时这些字段会锁定）
     ["collectedAt", "location", "quantity", "notes", "photoInput"].forEach((id) => {
@@ -1082,7 +1082,7 @@
     $("speciesName").value = c.species_name || "";
     $("collectedAt").value = c.collected_at || todayStr();
     $("location").value = c.location || "";
-    $("quantity").value = c.quantity || 1;
+    $("quantity").value = c.quantity != null ? c.quantity : "";
     $("status").value = c.status || "待鉴定";
     $("notes").value = c.notes || "";
     $("photoInput").value = "";
@@ -1123,7 +1123,8 @@
     const editId = $("editId").value;
     const speciesName = $("speciesName").value.trim();
     const collectedAt = $("collectedAt").value;
-    const quantity = Math.max(1, Math.min(99999, parseInt($("quantity").value, 10) || 1));
+    const rawQuantity = $("quantity").value.trim();
+    const quantity = rawQuantity === "" ? null : Math.max(1, Math.min(99999, parseInt(rawQuantity, 10) || 1));
     const editingRecord = editId ? state.collections.find((x) => x.id === editId) : null;
     // 鉴定状态只有管理员能选；普通成员新建默认“待鉴定”，编辑时保持原状态
     const status = state.isAdmin ? $("status").value : ((editingRecord && editingRecord.status) || "待鉴定");
