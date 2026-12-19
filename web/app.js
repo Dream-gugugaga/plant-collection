@@ -730,7 +730,7 @@
     const recent = state.collections.slice(0, 6);
     const recentHtml = recent.length
       ? recent.map((c) => `
-          <div class="recent-item clickable" data-member-id="${esc(c.user_id)}" title="点击查看 ${esc(c.collector_name || "该成员")} 上传的记录与照片">
+          <div class="recent-item clickable" data-collection-id="${esc(c.id)}" title="点击查看这条采集记录">
             <span class="who">${esc(c.collector_name || "未知")}</span>
             <span>采集了 <b>${esc(c.species_name)}</b>${c.species_latin ? ` <i>${esc(c.species_latin)}</i>` : ""}${c.location ? " · " + esc(c.location) : ""}</span>
             <span class="when">${esc(fmtDateTime(c.created_at))}</span>
@@ -758,21 +758,20 @@
     const btn = $("progressRefreshBtn");
     if (btn) btn.addEventListener("click", manualRefresh);
 
-    // 点击成员行 / 最新动态 → 打开该成员上传的记录与照片
-    el.querySelectorAll("[data-member-id]").forEach((row) => {
+    // 点击成员行 → 打开该成员上传的记录与照片；点击最新动态 → 只打开这一条采集记录
+    el.querySelectorAll(".member-row[data-member-id]").forEach((row) => {
       row.addEventListener("click", () => openMemberModal(row.dataset.memberId));
+    });
+    el.querySelectorAll(".recent-item[data-collection-id]").forEach((row) => {
+      row.addEventListener("click", () => openCollectionModal(row.dataset.collectionId));
     });
     updateRefreshButtons();
   }
 
-  /* ---------------- 成员详情弹窗 ---------------- */
+  /* ---------------- 成员 / 单条采集记录详情弹窗 ---------------- */
 
-  function openMemberModal(userId) {
+  function renderRecordModal(title, collections) {
     const modal = $("memberModal");
-    const member = state.members.find((m) => m.id === userId);
-    const collections = state.collections.filter((c) => c.user_id === userId);
-    let name = (member && member.display_name) || (collections[0] && collections[0].collector_name)
-      || (userId.indexOf("roster:") === 0 ? userId.slice(7) : "该成员");
 
     const photoItems = [];
     for (const c of collections) {
@@ -788,7 +787,7 @@
             <img src="${esc(p.url)}" loading="lazy" alt="${esc(p.species || "采集照片")}">
             <span>${esc(p.species || "")}${p.date ? " · " + esc(p.date) : ""}</span>
           </a>`).join("")}</div>`
-      : '<div class="empty">TA 还没有上传照片</div>';
+      : '<div class="empty">还没有上传照片</div>';
 
     const recordsHtml = collections.length
       ? collections.map((c) => {
@@ -807,9 +806,9 @@
               </div>
             </div>`;
         }).join("")
-      : '<div class="empty">TA 还没有采集记录</div>';
+      : '<div class="empty">还没有采集记录</div>';
 
-    $("memberModalTitle").textContent = `${name} 上传的记录与照片`;
+    $("memberModalTitle").textContent = title;
     $("memberModalBody").innerHTML = `
       <div class="member-modal-summary">共 ${collections.length} 条采集记录 · ${photoItems.length} 张照片</div>
       ${photosHtml}
@@ -817,6 +816,22 @@
       ${recordsHtml}`;
     modal.hidden = false;
     document.body.classList.add("modal-open");
+  }
+
+  function openMemberModal(userId) {
+    const member = state.members.find((m) => m.id === userId);
+    const collections = state.collections.filter((c) => c.user_id === userId);
+    const name = (member && member.display_name) || (collections[0] && collections[0].collector_name)
+      || (userId.indexOf("roster:") === 0 ? userId.slice(7) : "该成员");
+    renderRecordModal(`${name} 上传的记录与照片`, collections);
+  }
+
+  // 首页“最新动态”的单条动态：只展示这一条采集记录（那个物种）和它的照片
+  function openCollectionModal(collectionId) {
+    const c = state.collections.find((x) => x.id === collectionId);
+    if (!c) return;
+    const name = c.collector_name || "未知成员";
+    renderRecordModal(`${name} 采集的 ${c.species_name || "物种"}`, [c]);
   }
 
   function closeMemberModal() {
