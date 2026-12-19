@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d">
+  <title>生物样本采集 · 小组协作</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- ================= 登录 ================= -->
+  <section id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-badge">🌿</div>
+      <h1>生物样本采集</h1>
+      <p class="subtitle">小组协作 · 进度同步 · 植物百科</p>
+      <form id="loginForm" autocomplete="on">
+        <label id="loginNameWrap">
+          姓名
+          <select id="loginName" autocomplete="username" required>
+            <option value="">请选择姓名</option>
+            <option value="张庭硕">张庭硕</option>
+            <option value="孟想">孟想</option>
+            <option value="陈见">陈见</option>
+            <option value="马俊光">马俊光</option>
+            <option value="杨俊">杨俊</option>
+            <option value="王安">王安</option>
+          </select>
+        </label>
+        <label>
+          <span id="loginCodeLabel">小组口令</span>
+          <input id="loginCode" type="password" minlength="6" placeholder="组内共享口令（至少 6 位）" autocomplete="current-password" required>
+        </label>
+        <button id="loginBtn" type="submit" class="btn primary block">进入</button>
+        <div class="login-divider"><span>或</span></div>
+        <button id="demoBtn" type="button" class="btn ghost block demo-btn">先看看界面（演示模式）</button>
+        <p id="loginError" class="form-error" hidden></p>
+        <p class="login-hint" id="loginHintMember">
+          从名单中选择自己的姓名，输入口令登录（第一次登录自动创建成员）；<br>
+          普通成员统一使用组长告知的小组口令；管理员使用管理员专属口令。
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 主界面 ================= -->
+  <div id="mainView" hidden>
+    <header class="topbar">
+      <div class="brand">🌿 生物样本采集 <span class="brand-sub">小组协作</span></div>
+      <div class="topbar-right">
+        <span id="currentUser" class="user-chip"></span>
+        <button id="logoutBtn" type="button" class="btn ghost small">退出</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button type="button" class="tab active" data-view="progress">进度总览</button>
+      <button type="button" class="tab" data-view="collections" id="tabCollections">采集记录</button>
+      <button type="button" class="tab" data-view="species">物种百科</button>
+      <button type="button" class="tab" data-view="admin" id="tabAdmin" hidden>管理员</button>
+    </nav>
+
+    <div id="appError" class="app-error container" hidden></div>
+
+    <main class="container">
+      <!-- ---------- 进度总览 ---------- -->
+      <section id="progressView" class="view"></section>
+
+      <!-- ---------- 采集记录 ---------- -->
+      <section id="collectionsView" class="view" hidden>
+        <div class="card">
+          <h2 id="collectionFormTitle">新增采集记录</h2>
+          <p id="myScopeHint" class="hint" hidden>
+            这里只显示你自己上传的记录。你可以修改种名或删除自己的记录；鉴定状态（待鉴定 / 已鉴定 / 已入库）由管理员统一修改。
+          </p>
+          <form id="collectionForm">
+            <input type="hidden" id="editId" value="">
+            <div class="grid2">
+              <label>
+                种名 <span class="req">*</span>
+                <input id="speciesName" type="text" list="speciesDatalist" placeholder="如：银杏 / Ginkgo biloba" maxlength="100" required>
+              </label>
+              <label>
+                采集日期 <span class="req">*</span>
+                <input id="collectedAt" type="date" required>
+              </label>
+              <label>
+                采集地点
+                <input id="location" type="text" placeholder="如：校园东门 / 天目山" maxlength="200">
+              </label>
+              <label>
+                数量
+                <input id="quantity" type="number" min="1" max="99999" value="1" required>
+              </label>
+              <label id="statusField">
+                状态
+                <select id="status">
+                  <option value="待鉴定">待鉴定</option>
+                  <option value="已鉴定">已鉴定</option>
+                  <option value="已入库">已入库</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              备注
+              <textarea id="notes" rows="2" maxlength="1000" placeholder="生境、形态特征、鉴定备注等"></textarea>
+            </label>
+            <div class="photo-pick">
+              <label id="photoLabel" for="photoInput" class="btn primary">
+                <span id="photoLabelText">上传照片</span>
+                <input id="photoInput" type="file" accept="image/*" multiple hidden>
+              </label>
+              <span class="photo-hint">可多选，最多 12 张；手机上可拍照或从相册选择</span>
+            </div>
+            <div class="form-actions">
+              <button id="submitCollection" type="submit" class="btn primary">保存记录</button>
+              <button id="cancelEdit" type="button" class="btn ghost" hidden>取消编辑</button>
+            </div>
+          </form>
+          <datalist id="speciesDatalist"></datalist>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input id="filterKeyword" type="search" placeholder="搜索种名 / 地点 / 成员…">
+            <select id="filterMember"><option value="">全部成员</option></select>
+            <select id="filterStatus">
+              <option value="">全部状态</option>
+              <option value="待鉴定">待鉴定</option>
+              <option value="已鉴定">已鉴定</option>
+              <option value="已入库">已入库</option>
+            </select>
+            <button id="refreshCollections" type="button" class="btn">刷新</button>
+          </div>
+          <div id="collectionsList"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 物种百科 ---------- -->
+      <section id="speciesView" class="view" hidden>
+        <div class="card">
+          <h2>物种百科</h2>
+          <div class="toolbar">
+            <input id="speciesKeyword" type="search" placeholder="输入中文名或拉丁名，如：银杏 / Ginkgo biloba">
+            <button id="speciesSearchBtn" type="button" class="btn primary">搜索</button>
+            <button id="speciesFetchBtn" type="button" class="btn" title="未收录时从植物智抓取">从植物智抓取</button>
+            <button id="speciesManualToggle" type="button" class="btn ghost">手动补录</button>
+          </div>
+          <p id="speciesHint" class="hint">
+            词条数据来自植物智（iPlant.cn）。点击“从植物智抓取”时由云端函数 <code>species-lookup</code> 访问植物智抓取，
+            抓到的词条会存入共享词条库，手机和电脑都能用；也可点“手动补录”或运行
+            <code>python crawler/crawl.py --missing --name 姓名 --code 小组口令</code> 批量抓取。
+          </p>
+          <div id="speciesDetail"></div>
+        </div>
+
+        <div class="card" id="speciesManualCard" hidden>
+          <h3>手动补录 / 更新词条</h3>
+          <form id="speciesManualForm">
+            <div class="grid2">
+              <label>中文名 <span class="req">*</span><input id="spNameCn" type="text" maxlength="100" required></label>
+              <label>拉丁名 <span class="req">*</span><input id="spNameLatin" type="text" maxlength="150" placeholder="如：Ginkgo biloba" required></label>
+              <label>科（中文）<input id="spFamilyCn" type="text" maxlength="100"></label>
+              <label>属（中文）<input id="spGenusCn" type="text" maxlength="100"></label>
+            </div>
+            <label>形态特征<textarea id="spMorphology" rows="4" maxlength="20000"></textarea></label>
+            <label>生境与分布<textarea id="spHabitat" rows="3" maxlength="4000"></textarea></label>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">保存词条</button>
+              <button id="speciesManualCancel" type="button" class="btn ghost">取消</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>已收录物种 <span id="speciesCount" class="muted"></span></h3>
+          <div id="speciesList" class="species-grid"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 管理员（仅管理员可见） ---------- -->
+      <section id="adminView" class="view" hidden>
+        <div class="card">
+          <h2>鉴定状态管理 <span class="admin-chip">管理员</span></h2>
+          <p class="hint">
+            管理员可以修改所有成员提交记录的鉴定状态（待鉴定 / 已鉴定 / 已入库）；修改后会立即同步给全组。
+            普通成员只能编辑自己记录的状态。<b>点击任意一条记录，即可查看该采集人上传的全部照片。</b>
+            管理员页面已开启云端实时通知：有成员上传或修改采集记录/照片时会自动刷新列表。
+          </p>
+          <div class="toolbar">
+            <input id="adminKeyword" type="search" placeholder="搜索种名 / 成员 / 地点…">
+            <select id="adminStatusFilter">
+              <option value="">全部状态</option>
+              <option value="待鉴定">待鉴定</option>
+              <option value="已鉴定">已鉴定</option>
+              <option value="已入库">已入库</option>
+            </select>
+            <button id="adminRefresh" type="button" class="btn">刷新</button>
+          </div>
+          <div id="adminStatusSummary" class="hint"></div>
+          <div id="adminList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 成员详情弹窗：查看某位成员上传的记录与照片 -->
+  <div id="memberModal" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+      <div class="modal-head">
+        <h3 id="memberModalTitle">成员上传的照片</h3>
+        <button id="memberModalClose" type="button" class="btn ghost small">关闭</button>
+      </div>
+      <div id="memberModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+    if (!window.supabase) {
+      document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
